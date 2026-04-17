@@ -1,0 +1,431 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .wrap { display: flex; justify-content: center; padding: 2rem 1rem; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); }
+  .phone { width: 340px; background: #0a0a14; border-radius: 36px; overflow: hidden; border: 6px solid #1a1a2e; }
+  .status-bar { background: #0a0a14; padding: 10px 20px 4px; display: flex; justify-content: space-between; align-items: center; }
+  .status-bar span { color: #fff; font-size: 11px; font-weight: 500; }
+  .screen { display: none; flex-direction: column; min-height: 600px; background: #0d0d1f; }
+  .screen.active { display: flex; }
+  .top-bar { padding: 14px 18px 10px; background: #0d0d1f; display: flex; align-items: center; gap: 10px; }
+  .top-bar h2 { font-size: 17px; font-weight: 500; color: #fff; flex: 1; }
+  .back-btn { color: #7c6cf0; font-size: 13px; cursor: pointer; background: none; border: none; padding: 0; }
+  .notif-dot { width: 8px; height: 8px; background: #e24b4a; border-radius: 50%; }
+  .hero { background: #13132a; margin: 0 14px 14px; border-radius: 16px; padding: 18px; position: relative; overflow: hidden; }
+  .hero-tag { background: #1D9E75; color: #E1F5EE; font-size: 10px; font-weight: 500; padding: 3px 8px; border-radius: 20px; display: inline-block; margin-bottom: 8px; }
+  .hero-tag.warn { background: #BA7517; color: #FAEEDA; }
+  .hero-tag.danger { background: #A32D2D; color: #FCEBEB; }
+  .hero h1 { font-size: 20px; font-weight: 500; color: #fff; margin-bottom: 4px; line-height: 1.2; }
+  .hero p { font-size: 12px; color: #8888aa; margin-bottom: 14px; }
+  .hero-btn { background: #7c6cf0; color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer; width: 100%; }
+  .section-title { font-size: 12px; font-weight: 500; color: #8888aa; padding: 0 18px; margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .card-row { display: flex; gap: 10px; padding: 0 14px; margin-bottom: 14px; overflow-x: auto; }
+  .card-row::-webkit-scrollbar { display: none; }
+  .mini-card { background: #13132a; border-radius: 12px; padding: 14px; min-width: 140px; cursor: pointer; flex-shrink: 0; border: 0.5px solid #2a2a45; }
+  .mini-card .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 14px; }
+  .mini-card .icon.purple { background: #2a2460; }
+  .mini-card .icon.teal { background: #0a3d2e; }
+  .mini-card .icon.amber { background: #3d2a08; }
+  .mini-card .icon.red { background: #3d1010; }
+  .mini-card h4 { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 2px; }
+  .mini-card p { font-size: 11px; color: #8888aa; }
+  .event-list { padding: 0 14px; margin-bottom: 14px; }
+  .event-item { background: #13132a; border-radius: 12px; padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: 0.5px solid #2a2a45; }
+  .event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .event-dot.open { background: #1D9E75; }
+  .event-dot.soon { background: #EF9F27; }
+  .event-info h4 { font-size: 13px; font-weight: 500; color: #fff; }
+  .event-info p { font-size: 11px; color: #8888aa; }
+  .event-arrow { color: #5a5a7a; font-size: 14px; margin-left: auto; }
+  .nav-bar { background: #0d0d1f; border-top: 0.5px solid #2a2a45; display: flex; padding: 8px 0 12px; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+  .nav-icon { width: 20px; height: 20px; }
+  .nav-label { font-size: 10px; color: #5a5a7a; }
+  .nav-item.active .nav-label { color: #7c6cf0; }
+
+  .alert-banner { margin: 0 14px 14px; background: #1a0e0e; border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; border: 0.5px solid #5a1a1a; }
+  .alert-icon { width: 28px; height: 28px; background: #3d1010; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .alert-text h4 { font-size: 12px; font-weight: 500; color: #f09595; margin-bottom: 2px; }
+  .alert-text p { font-size: 11px; color: #8888aa; }
+
+  .info-section { padding: 0 14px; margin-bottom: 14px; }
+  .info-card { background: #13132a; border-radius: 12px; padding: 14px; margin-bottom: 8px; border: 0.5px solid #2a2a45; }
+  .info-card h4 { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 6px; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 0.5px solid #1e1e38; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row span { font-size: 12px; color: #8888aa; }
+  .info-row strong { font-size: 12px; color: #c8c8e8; }
+  .ticket-btn { background: #7c6cf0; color: #fff; border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 500; cursor: pointer; width: calc(100% - 28px); margin: 0 14px 14px; }
+
+  .hunt-progress { padding: 0 14px; margin-bottom: 14px; }
+  .progress-bar-bg { background: #1e1e38; border-radius: 8px; height: 8px; overflow: hidden; }
+  .progress-bar-fill { background: #7c6cf0; height: 8px; border-radius: 8px; transition: width 0.4s; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-label span { font-size: 12px; color: #8888aa; }
+  .progress-label strong { font-size: 12px; color: #c8c8e8; }
+  .checkpoint-list { padding: 0 14px; }
+  .checkpoint { background: #13132a; border-radius: 12px; padding: 13px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; border: 0.5px solid #2a2a45; }
+  .cp-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .cp-num.done { background: #0a3d2e; color: #5DCAA5; }
+  .cp-num.active { background: #2a2460; color: #AFA9EC; }
+  .cp-num.locked { background: #1e1e38; color: #5a5a7a; }
+  .cp-info h4 { font-size: 13px; font-weight: 500; color: #fff; }
+  .cp-info p { font-size: 11px; color: #8888aa; }
+  .cp-badge { margin-left: auto; font-size: 10px; padding: 3px 8px; border-radius: 20px; }
+  .cp-badge.done { background: #0a3d2e; color: #5DCAA5; }
+  .cp-badge.active { background: #2a2460; color: #AFA9EC; }
+  .cp-badge.locked { background: #1e1e38; color: #5a5a7a; }
+  .scan-btn { background: #7c6cf0; color: #fff; border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 500; cursor: pointer; width: calc(100% - 28px); margin: 0 14px 14px; }
+
+  .photo-upload { margin: 0 14px 14px; background: #13132a; border-radius: 12px; padding: 18px; border: 1.5px dashed #2a2a45; text-align: center; cursor: pointer; }
+  .photo-upload p { font-size: 13px; color: #8888aa; margin-top: 8px; }
+  .photo-upload .big-icon { font-size: 28px; }
+  .form-field { padding: 0 14px; margin-bottom: 10px; }
+  .form-field label { font-size: 11px; color: #8888aa; display: block; margin-bottom: 4px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .form-field input { width: 100%; background: #13132a; border: 0.5px solid #2a2a45; border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; }
+  .consent-row { padding: 0 14px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+  .consent-row input[type=checkbox] { margin-top: 2px; accent-color: #7c6cf0; }
+  .consent-row span { font-size: 11px; color: #8888aa; line-height: 1.5; }
+  .submit-btn { background: #7c6cf0; color: #fff; border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 500; cursor: pointer; width: calc(100% - 28px); margin: 4px 14px 14px; }
+
+  .notif-list { padding: 0 14px; }
+  .notif-item { background: #13132a; border-radius: 12px; padding: 13px 14px; margin-bottom: 8px; border: 0.5px solid #2a2a45; display: flex; gap: 12px; }
+  .notif-item.unread { border-color: #3a3460; }
+  .notif-dot2 { width: 8px; height: 8px; border-radius: 50%; background: #7c6cf0; margin-top: 5px; flex-shrink: 0; }
+  .notif-dot2.read { background: transparent; }
+  .notif-content h4 { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 2px; }
+  .notif-content p { font-size: 11px; color: #8888aa; margin-bottom: 3px; }
+  .notif-content time { font-size: 10px; color: #5a5a7a; }
+</style>
+
+<h2 class="sr-only">Laservision guest app interactive mockup showing home, event hub, treasure hunt, photo competition, and notifications screens</h2>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>●●●</span>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <div class="top-bar">
+        <h2>Laservision</h2>
+        <div class="notif-dot" id="notif-indicator" style="cursor:pointer" onclick="showScreen('notifications')"></div>
+      </div>
+
+      <div class="alert-banner">
+        <div class="alert-icon">⚡</div>
+        <div class="alert-text">
+          <h4>Weather alert — Sydney</h4>
+          <p>Strong winds expected tonight. Session may be delayed. Check the event hub for updates.</p>
+        </div>
+      </div>
+
+      <div class="section-title">Nearby event</div>
+      <div class="hero" onclick="showScreen('event')">
+        <div class="hero-tag warn">Doors open 7:30 PM</div>
+        <h1>Vivid Sydney Light Forest</h1>
+        <p>Centennial Park · Tonight until 11 PM</p>
+        <button class="hero-btn">View event hub →</button>
+      </div>
+
+      <div class="section-title">What's in the app</div>
+      <div class="card-row">
+        <div class="mini-card" onclick="showScreen('hunt')">
+          <div class="icon purple">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="#AFA9EC" stroke-width="1.5"/><path d="M5 7l2 2 2-3" stroke="#AFA9EC" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <h4>Treasure hunt</h4>
+          <p>3 of 6 found</p>
+        </div>
+        <div class="mini-card" onclick="showScreen('photo')">
+          <div class="icon teal">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="2" stroke="#5DCAA5" stroke-width="1.5"/><circle cx="7" cy="7.5" r="2" stroke="#5DCAA5" stroke-width="1.5"/></svg>
+          </div>
+          <h4>Photo comp</h4>
+          <p>Enter now</p>
+        </div>
+        <div class="mini-card" onclick="showScreen('notifications')">
+          <div class="icon amber">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a4 4 0 014 4v2.5l1 2H2l1-2V5.5a4 4 0 014-4z" stroke="#EF9F27" stroke-width="1.5"/><path d="M5.5 11.5a1.5 1.5 0 003 0" stroke="#EF9F27" stroke-width="1.5"/></svg>
+          </div>
+          <h4>Alerts</h4>
+          <p>2 unread</p>
+        </div>
+      </div>
+
+      <div class="section-title">All events</div>
+      <div class="event-list">
+        <div class="event-item" onclick="showScreen('event')">
+          <div class="event-dot open"></div>
+          <div class="event-info">
+            <h4>Vivid Sydney</h4>
+            <p>Centennial Park · Open now</p>
+          </div>
+          <div class="event-arrow">›</div>
+        </div>
+        <div class="event-item">
+          <div class="event-dot soon"></div>
+          <div class="event-info">
+            <h4>Light Carnival Melbourne</h4>
+            <p>Royal Botanic Gardens · Opens Dec 1</p>
+          </div>
+          <div class="event-arrow">›</div>
+        </div>
+        <div class="event-item">
+          <div class="event-dot soon"></div>
+          <div class="event-info">
+            <h4>Lumina Brisbane</h4>
+            <p>South Bank · Opens Jan 10</p>
+          </div>
+          <div class="event-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENT HUB -->
+    <div class="screen" id="screen-event">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">‹ Back</button>
+        <h2>Event hub</h2>
+      </div>
+
+      <div style="margin: 0 14px 12px;">
+        <div class="hero-tag warn" style="margin-bottom: 8px;">⚡ Weather alert active</div>
+        <div style="font-size: 18px; font-weight: 500; color: #fff; margin-bottom: 2px;">Vivid Sydney Light Forest</div>
+        <div style="font-size: 12px; color: #8888aa;">Centennial Park, Sydney NSW</div>
+      </div>
+
+      <button class="ticket-btn">Get tickets via FareHarbor →</button>
+
+      <div class="info-section">
+        <div class="info-card">
+          <h4>Tonight's sessions</h4>
+          <div class="info-row"><span>Session 1</span><strong>7:30 PM – 8:30 PM</strong></div>
+          <div class="info-row"><span>Session 2</span><strong>9:00 PM – 10:00 PM</strong></div>
+          <div class="info-row"><span>Session 3</span><strong>10:30 PM – 11:00 PM</strong></div>
+        </div>
+        <div class="info-card">
+          <h4>Getting here</h4>
+          <div class="info-row"><span>Address</span><strong>Oxford St Gate, Centennial Park</strong></div>
+          <div class="info-row"><span>Parking</span><strong>Lang Rd car park</strong></div>
+          <div class="info-row"><span>Public transport</span><strong>Bus 380, 333, 352</strong></div>
+        </div>
+        <div class="info-card">
+          <h4>Good to know</h4>
+          <div class="info-row"><span>Accessibility</span><strong>Fully accessible paths</strong></div>
+          <div class="info-row"><span>Dogs</span><strong>Not permitted</strong></div>
+          <div class="info-row"><span>Food & drink</span><strong>Vendors on-site</strong></div>
+          <div class="info-row"><span>Photography</span><strong>Welcome</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TREASURE HUNT -->
+    <div class="screen" id="screen-hunt">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">‹ Back</button>
+        <h2>Treasure hunt</h2>
+      </div>
+
+      <div class="hunt-progress">
+        <div class="progress-label">
+          <span>Your progress</span>
+          <strong id="hunt-progress-label">3 / 6 checkpoints</strong>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="hunt-bar" style="width: 50%;"></div>
+        </div>
+      </div>
+
+      <button class="scan-btn" onclick="simulateScan()">Scan QR code at checkpoint</button>
+
+      <div class="checkpoint-list">
+        <div class="checkpoint">
+          <div class="cp-num done">1</div>
+          <div class="cp-info"><h4>The Entrance Gate</h4><p>Found at 7:42 PM</p></div>
+          <div class="cp-badge done">Done</div>
+        </div>
+        <div class="checkpoint">
+          <div class="cp-num done">2</div>
+          <div class="cp-info"><h4>The Mirror Pool</h4><p>Found at 7:58 PM</p></div>
+          <div class="cp-badge done">Done</div>
+        </div>
+        <div class="checkpoint">
+          <div class="cp-num done">3</div>
+          <div class="cp-info"><h4>The Laser Arch</h4><p>Found at 8:11 PM</p></div>
+          <div class="cp-badge done">Done</div>
+        </div>
+        <div class="checkpoint" id="cp4">
+          <div class="cp-num active">4</div>
+          <div class="cp-info"><h4>The Forest Canopy</h4><p>Find the QR code nearby</p></div>
+          <div class="cp-badge active">Next</div>
+        </div>
+        <div class="checkpoint">
+          <div class="cp-num locked">5</div>
+          <div class="cp-info"><h4>???</h4><p>Complete checkpoint 4 first</p></div>
+          <div class="cp-badge locked">Locked</div>
+        </div>
+        <div class="checkpoint">
+          <div class="cp-num locked">6</div>
+          <div class="cp-info"><h4>???</h4><p>Complete checkpoint 5 first</p></div>
+          <div class="cp-badge locked">Locked</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTO COMPETITION -->
+    <div class="screen" id="screen-photo">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">‹ Back</button>
+        <h2>Photo competition</h2>
+      </div>
+
+      <div class="photo-upload">
+        <div class="big-icon">📷</div>
+        <p>Tap to upload your best shot from tonight</p>
+      </div>
+
+      <div class="form-field">
+        <label>Your name</label>
+        <input type="text" placeholder="e.g. Sarah Chen" />
+      </div>
+      <div class="form-field">
+        <label>Email address</label>
+        <input type="email" placeholder="you@email.com" />
+      </div>
+
+      <div class="consent-row">
+        <input type="checkbox" id="c1" />
+        <span>I accept the competition terms & conditions</span>
+      </div>
+      <div class="consent-row">
+        <input type="checkbox" id="c2" />
+        <span>I confirm I own the rights to this image</span>
+      </div>
+      <div class="consent-row">
+        <input type="checkbox" id="c3" />
+        <span>I consent to Laservision using this image in marketing (optional)</span>
+      </div>
+
+      <button class="submit-btn">Submit entry</button>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="screen" id="screen-notifications">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">‹ Back</button>
+        <h2>Alerts & updates</h2>
+      </div>
+
+      <div class="notif-list">
+        <div class="notif-item unread">
+          <div class="notif-dot2"></div>
+          <div class="notif-content">
+            <h4>Weather alert — possible delay</h4>
+            <p>Strong winds forecast after 9 PM. Session 3 may be affected. We'll keep you posted.</p>
+            <time>Tonight, 6:14 PM</time>
+          </div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-dot2"></div>
+          <div class="notif-content">
+            <h4>Doors open in 30 minutes</h4>
+            <p>Session 1 gates open at 7:30 PM at the Oxford St entrance.</p>
+            <time>Tonight, 7:00 PM</time>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot2 read"></div>
+          <div class="notif-content">
+            <h4>Your booking is confirmed</h4>
+            <p>2 x General Admission — Session 2. See you tonight!</p>
+            <time>Yesterday, 2:31 PM</time>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot2 read"></div>
+          <div class="notif-content">
+            <h4>Treasure hunt is live</h4>
+            <p>6 checkpoints are hidden across the venue. Find them all to win a prize.</p>
+            <time>Yesterday, 9:00 AM</time>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-bar">
+      <div class="nav-item active" id="nav-home" onclick="showScreen('home')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="#7c6cf0" stroke-width="1.5"/></svg>
+        <span class="nav-label" style="color:#7c6cf0">Home</span>
+      </div>
+      <div class="nav-item" id="nav-event" onclick="showScreen('event')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="12" rx="2" stroke="#5a5a7a" stroke-width="1.5"/><path d="M7 3v4M13 3v4M3 9h14" stroke="#5a5a7a" stroke-width="1.5"/></svg>
+        <span class="nav-label">Event</span>
+      </div>
+      <div class="nav-item" id="nav-hunt" onclick="showScreen('hunt')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#5a5a7a" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="#5a5a7a" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="nav-label">Hunt</span>
+      </div>
+      <div class="nav-item" id="nav-photo" onclick="showScreen('photo')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="5" width="16" height="12" rx="2" stroke="#5a5a7a" stroke-width="1.5"/><circle cx="10" cy="11" r="3" stroke="#5a5a7a" stroke-width="1.5"/></svg>
+        <span class="nav-label">Photo</span>
+      </div>
+      <div class="nav-item" id="nav-notifications" onclick="showScreen('notifications')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M10 2a5 5 0 015 5v3.5l1.5 2.5h-13L5 10.5V7a5 5 0 015-5z" stroke="#5a5a7a" stroke-width="1.5"/><path d="M8 15.5a2 2 0 004 0" stroke="#5a5a7a" stroke-width="1.5"/></svg>
+        <span class="nav-label">Alerts</span>
+        <div style="position:relative"><div style="position:absolute;top:-22px;right:-6px;width:6px;height:6px;background:#e24b4a;border-radius:50%" id="nav-dot"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let huntCount = 3;
+  const screens = ['home','event','hunt','photo','notifications'];
+
+  function showScreen(name) {
+    screens.forEach(s => {
+      document.getElementById('screen-'+s).classList.remove('active');
+      const nav = document.getElementById('nav-'+s);
+      if (nav) {
+        nav.classList.remove('active');
+        nav.querySelector('.nav-label').style.color = '';
+        const svg = nav.querySelector('svg');
+        if (svg) svg.querySelectorAll('[stroke]').forEach(el => el.setAttribute('stroke','#5a5a7a'));
+      }
+    });
+    document.getElementById('screen-'+name).classList.add('active');
+    const activeNav = document.getElementById('nav-'+name);
+    if (activeNav) {
+      activeNav.classList.add('active');
+      activeNav.querySelector('.nav-label').style.color = '#7c6cf0';
+      const svg = activeNav.querySelector('svg');
+      if (svg) svg.querySelectorAll('[stroke]').forEach(el => el.setAttribute('stroke','#7c6cf0'));
+    }
+  }
+
+  function simulateScan() {
+    if (huntCount >= 6) {
+      alert('All checkpoints found! You have entered the prize draw.');
+      return;
+    }
+    huntCount++;
+    const pct = Math.round((huntCount/6)*100);
+    document.getElementById('hunt-bar').style.width = pct + '%';
+    document.getElementById('hunt-progress-label').textContent = huntCount + ' / 6 checkpoints';
+    if (huntCount === 4) {
+      const cp = document.getElementById('cp4');
+      cp.querySelector('.cp-num').className = 'cp-num done';
+      cp.querySelector('.cp-num').textContent = '4';
+      cp.querySelector('.cp-info p').textContent = 'Found just now';
+      cp.querySelector('.cp-badge').className = 'cp-badge done';
+      cp.querySelector('.cp-badge').textContent = 'Done';
+    }
+    if (huntCount >= 6) {
+      alert('You found all 6! Your entry is in the prize draw. Good luck!');
+    }
+  }
+</script>
